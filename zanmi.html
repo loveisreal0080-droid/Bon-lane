@@ -1,0 +1,469 @@
+```html
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bon Lane 2027 ! 🥂</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-1: #091322;
+      --bg-2: #122645;
+      --gold: #ffd166;
+      --cyan: #38bdf8;
+      --cream: #f8fafc;
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Outfit", sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(255, 209, 102, 0.22), transparent 45%),
+        linear-gradient(155deg, var(--bg-1), var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: "Playfair Display", serif;
+    }
+
+    /* Floating Golden Confetti / Sparkles */
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .spark {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8dc 0%, var(--gold) 65%, transparent 100%);
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.5); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.6; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 85px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Primary Gold Button */
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd166 0%, #f59e0b 100%);
+      color: #0b1320;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(245, 158, 11, 0.48);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    /* Floating Party Burst */
+    .burst-item {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      animation: popUp 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popUp {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--drift-x, 0px)), calc(-50% - 170px)) scale(1.5) rotate(var(--rot, 20deg));
+        opacity: 0;
+      }
+    }
+
+    /* Smooth Expand for Message */
+    .msg-wrapper {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, margin 0.4s ease;
+      opacity: 0;
+    }
+
+    .msg-wrapper.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-bottom: 1.5rem;
+    }
+
+    .msg-inner {
+      overflow: hidden;
+    }
+
+    #toast {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
+
+  <!-- Background Sparkles -->
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
+  <!-- Top Edit Button -->
+  <div class="relative z-20 w-full max-w-xl flex justify-end mb-3">
+    <button
+      id="toggleEditBtn"
+      type="button"
+      class="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 px-4 py-2 text-xs sm:text-sm font-medium text-white backdrop-blur-md transition cursor-pointer shadow-lg"
+    >
+      <span>✏️</span>
+      <span>LR Dave</span>
+    </button>
+  </div>
+
+  <!-- Personalization Drawer -->
+  <section
+    id="editPanel"
+    class="hidden relative z-20 w-full max-w-xl glass-card rounded-3xl p-5 sm:p-6 mb-5 text-left"
+    aria-label="Panèl Pèsonalizasyon"
+  >
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-display text-2xl font-bold text-[#ffd166]">
+        Pèsonalize Kat Zanmi yo
+      </h2>
+      <button
+        id="closeEditBtn"
+        type="button"
+        class="rounded-full w-8 h-8 flex items-center justify-center bg-white/10 hover:bg-white/20 text-white/80 cursor-pointer transition"
+        aria-label="Fèmen"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+      <div>
+        <label for="inputGroup" class="block text-xs font-medium text-white/75 mb-1.5">
+          Pou kiyès? (Egz: Tout moun)
+        </label>
+        <input
+          id="inputGroup"
+          type="text"
+          placeholder="Tout Zanmi mwen yo"
+          class="w-full rounded-xl bg-black/25 border border-white/20 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#ffd166]"
+        />
+      </div>
+      <div>
+        <label for="inputSender" class="block text-xs font-medium text-white/75 mb-1.5">
+          Non Ou (de)
+        </label>
+        <input
+          id="inputSender"
+          type="text"
+          placeholder="Egz: Jean"
+          class="w-full rounded-xl bg-black/25 border border-white/20 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#ffd166]"
+        />
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label for="inputMsg" class="block text-xs font-medium text-white/75 mb-1.5">
+        Mesaj ou pou yo
+      </label>
+      <textarea
+        id="inputMsg"
+        rows="4"
+        class="w-full rounded-xl bg-black/25 border border-white/20 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#ffd166] resize-y"
+      ></textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-2.5">
+      <button
+        id="copyLinkBtn"
+        type="button"
+        class="btn-gold flex-1 sm:flex-none rounded-full px-5 py-2.5 text-sm font-bold cursor-pointer"
+      >
+        Kopye Lyen Pou Pataje 🔗
+      </button>
+      <button
+        id="resetBtn"
+        type="button"
+        class="rounded-full bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2.5 text-sm font-medium text-white/90 cursor-pointer transition"
+      >
+        Rekòmanse
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Card -->
+  <main class="relative z-10 w-full max-w-xl glass-card rounded-[28px] p-6 sm:p-9 text-center">
+    <div class="inline-block rounded-full border border-[#ffd166]/45 bg-[#ffd166]/10 px-4 py-1.5 text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase text-[#ffd166] mb-5">
+      Bòn Ane • 2027 🥂
+    </div>
+
+    <h1 class="font-display text-4xl sm:text-5xl font-bold leading-tight mb-3">
+      Bon Lane, <span id="displayGroup" class="text-[#ffd166] italic"></span>!
+    </h1>
+
+    <p class="text-sm sm:text-base text-slate-200/85 leading-relaxed max-w-md mx-auto mb-6">
+      Mèsi pou tout ri, tout sipò ak tout bèl souvni nou pataje ansanm. Ann leve vè nou pou yon 2027 ki pi klere toujou!
+    </p>
+
+    <!-- 3 Wishes Grid -->
+    <div class="grid gap-3 text-left mb-6">
+      <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-4 text-sm sm:text-[15px] leading-relaxed flex items-start gap-3">
+        <span class="text-xl">💪</span>
+        <div><strong class="text-[#ffd166]">Sante &amp; Lapè:</strong> Se pou Bondye pwoteje nou, ban nou fòs ak trankilite kè chak jou.</div>
+      </div>
+      <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-4 text-sm sm:text-[15px] leading-relaxed flex items-start gap-3">
+        <span class="text-xl">🚀</span>
+        <div><strong class="text-[#38bdf8]">Siksè &amp; Opòtinite:</strong> Tout sa n ap planifye e travay pou li, se pou l reyisi an 2027.</div>
+      </div>
+      <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-4 text-sm sm:text-[15px] leading-relaxed flex items-start gap-3">
+        <span class="text-xl">🎉</span>
+        <div><strong class="text-[#ffd166]">Bonè &amp; Linyon:</strong> Plis bèl moman, plis siksè pou nou tout, ak yon lanmou ki pa janm fennen.</div>
+      </div>
+    </div>
+
+    <!-- Expandable Personal Note -->
+    <div id="msgWrapper" class="msg-wrapper">
+      <div class="msg-inner">
+        <div class="rounded-2xl bg-[#ffd166]/10 border border-[#ffd166]/35 p-5 text-left text-sm sm:text-[15px] leading-7 text-white">
+          <p id="displayMsg" class="whitespace-pre-line"></p>
+          <p class="mt-4 font-bold text-[#ffd166]">
+            — <span id="displaySender">LR Dave</span> 🥂
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <button
+        id="openMsgBtn"
+        type="button"
+        class="btn-gold rounded-full px-6 py-3.5 text-sm sm:text-[15px] font-bold cursor-pointer"
+      >
+        Li mesaj la pou nou 📜
+      </button>
+      <button
+        id="partyBurstBtn"
+        type="button"
+        class="rounded-full bg-white/10 hover:bg-white/20 border border-white/25 px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-white transition cursor-pointer"
+      >
+        Lanse fedatifis 🎆
+      </button>
+    </div>
+
+    <p class="mt-6 text-xs text-slate-300/60">
+      Klike nenpòt kote sou ekran an pou w fete 2027 ✨
+    </p>
+  </main>
+
+  <!-- Toast -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none translate-y-3 rounded-full bg-[#0b1320]/95 border border-[#ffd166]/50 px-5 py-2.5 text-xs sm:text-sm font-medium text-white shadow-2xl backdrop-blur-md"
+  >
+    Lyen an kopye!
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_GROUP = "Tout Zanmi mwen yo";
+      const DEFAULT_SENDER = "Zanmi w";
+      const DEFAULT_MSG = "Nouvo ane sa a se yon bèl okazyon pou m di nou tout mèsi paske nou fè pati lavi m. Mwen swete chak grenn nan nou jwenn benediksyon, pwogrè, ak gwo viktwa an 2027. Ann kontinye rete soude e avanse ansanm!";
+      const STORAGE_KEY = "bon_lane_zanmi_2027";
+
+      const sparklesEl = document.getElementById("sparkles");
+      const toggleEditBtn = document.getElementById("toggleEditBtn");
+      const closeEditBtn = document.getElementById("closeEditBtn");
+      const editPanel = document.getElementById("editPanel");
+
+      const inputGroup = document.getElementById("inputGroup");
+      const inputSender = document.getElementById("inputSender");
+      const inputMsg = document.getElementById("inputMsg");
+
+      const displayGroup = document.getElementById("displayGroup");
+      const displaySender = document.getElementById("displaySender");
+      const displayMsg = document.getElementById("displayMsg");
+
+      const msgWrapper = document.getElementById("msgWrapper");
+      const openMsgBtn = document.getElementById("openMsgBtn");
+      const partyBurstBtn = document.getElementById("partyBurstBtn");
+      const copyLinkBtn = document.getElementById("copyLinkBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function showToast(text) {
+        toastEl.textContent = text;
+        toastEl.classList.remove("opacity-0", "translate-y-3", "pointer-events-none");
+        toastEl.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
+          toastEl.classList.remove("opacity-100", "translate-y-0");
+        }, 2600);
+      }
+
+      // Generate background sparkles
+      for (let i = 0; i < 34; i++) {
+        const s = document.createElement("span");
+        s.className = "spark";
+        const size = Math.random() * 4.5 + 2;
+        s.style.width = `${size}px`;
+        s.style.height = `${size}px`;
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.animationDuration = `${Math.random() * 8 + 6}s`;
+        s.style.animationDelay = `${Math.random() * 7}s`;
+        sparklesEl.appendChild(s);
+      }
+
+      function loadState() {
+        const params = new URLSearchParams(window.location.search);
+        let saved = {};
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) {
+          saved = {};
+        }
+
+        inputGroup.value = params.get("pou") || saved.group || DEFAULT_GROUP;
+        inputSender.value = params.get("de") || saved.sender || DEFAULT_SENDER;
+        inputMsg.value = params.get("mesaj") || saved.msg || DEFAULT_MSG;
+        applyState();
+      }
+
+      function applyState() {
+        const group = inputGroup.value.trim() || DEFAULT_GROUP;
+        const sender = inputSender.value.trim() || DEFAULT_SENDER;
+        const msg = inputMsg.value.trim() || DEFAULT_MSG;
+
+        displayGroup.textContent = group;
+        displaySender.textContent = sender;
+        displayMsg.textContent = msg;
+        document.title = `Bon Lane 2027 - ${group}! 🥂`;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ group, sender, msg }));
+        } catch (e) {
+          // Ignore quota errors
+        }
+      }
+
+      [inputGroup, inputSender, inputMsg].forEach((el) => {
+        el.addEventListener("input", applyState);
+      });
+
+      toggleEditBtn.addEventListener("click", () => editPanel.classList.toggle("hidden"));
+      closeEditBtn.addEventListener("click", () => editPanel.classList.add("hidden"));
+
+      copyLinkBtn.addEventListener("click", () => {
+        const baseUrl = window.location.origin + window.location.pathname;
+        const params = new URLSearchParams();
+        params.set("pou", inputGroup.value.trim() || DEFAULT_GROUP);
+        params.set("de", inputSender.value.trim() || DEFAULT_SENDER);
+        const msg = inputMsg.value.trim();
+        if (msg && msg !== DEFAULT_MSG) params.set("mesaj", msg);
+
+        const shareUrl = `${baseUrl}?${params.toString()}`;
+        const temp = document.createElement("textarea");
+        temp.value = shareUrl;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(temp);
+
+        showToast(ok ? "Lyen an kopye! Voye l bay zanmi w yo 🎉" : "Pèsonalizasyon an sove!");
+      });
+
+      resetBtn.addEventListener("click", () => {
+        inputGroup.value = DEFAULT_GROUP;
+        inputSender.value = DEFAULT_SENDER;
+        inputMsg.value = DEFAULT_MSG;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        applyState();
+        showToast("Tout tèks yo retounen nan orijinal la.");
+      });
+
+      function spawnParty(x, y, count) {
+        const emojis = ["🎆", "✨", "🥂", "🎉", "🌟", "🎊"];
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("div");
+          el.className = "burst-item";
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.fontSize = `${Math.floor(Math.random() * 14) + 20}px`;
+          el.style.left = `${x + (Math.random() * 160 - 80)}px`;
+          el.style.top = `${y + (Math.random() * 60 - 30)}px`;
+          el.style.setProperty("--drift-x", `${Math.random() * 110 - 55}px`);
+          el.style.setProperty("--rot", `${Math.random() * 50 - 25}deg`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1400);
+        }
+      }
+
+      openMsgBtn.addEventListener("click", () => {
+        const isOpen = msgWrapper.classList.toggle("open");
+        openMsgBtn.textContent = isOpen ? "Fèmen mesaj la 🤍" : "Li mesaj la pou nou 📜";
+        spawnParty(window.innerWidth / 2, window.innerHeight * 0.55, 12);
+      });
+
+      partyBurstBtn.addEventListener("click", (e) => {
+        spawnParty(e.clientX, e.clientY, 22);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("button, input, textarea, #editPanel")) return;
+        spawnParty(e.clientX, e.clientY, 5);
+      });
+
+      loadState();
+    })();
+  </script>
+</body>
+</html>
+```
